@@ -1,0 +1,19 @@
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+footer {
+    margin-top: auto;
+    width: 100%;
+    background: #303841;
+    color: white;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+p {
+    padding: 0.5%;
+    margin-bottom: 0;
+}

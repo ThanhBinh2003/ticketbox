@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <link rel="icon" type="image/x-icon" href="/images/logo.png" />
+        <link href="/stylesheets/manageUsers.css" rel="stylesheet" />
+        <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css"
+        />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Manage Users</title>
+    </head>
+
+    <body>
+        <div class="search-container">
+            <i class="fas fa-search"></i>
+            <input
+                type="text"
+                id="mySearch"
+                onkeyup="SearchUsers()"
+                placeholder="Search for names.."
+            />
+        </div>
+        <table id="myTable">
+            <tr class="header">
+                <th>No.</th>
+                <th>Fullname</th>
+                <th>Email</th>
+                <th>Gender</th>
+                <th>Phone number</th>
+                <th>Action</th>
+            </tr>
+            <% users.forEach(function(user, index) { %>
+            <tr id="tr<%= user._id%>">
+                <td>0<%= index + 1%></td>
+                <td><%= user.name %></td>
+                <td><%= user.email %></td>
+                <td><%= user.gender %></td>
+                <td><%= user.phone %></td>
+                <td style="display: none"><%= user.password %></td>
+
+                <td>
+                    <button
+                        class="editTable"
+                        onclick="editUser('<%= user._id%>')"
+                    >
+                        Edit
+                    </button>
+                    <button class="detailTable">Detail</button>
+                    <button
+                        class="deleteTable"
+                        onclick="del_user('<%= user._id%>')"
+                    >
+                        Delete
+                    </button>
+                </td>
+            </tr>
+            <%}); %>
+        </table>
+
+        <!-- Confirm delete -->
+        <div
+            class="modal fade"
+            id="exampleModal"
+            tabindex="-1"
+            role="dialog"
+            aria-labelledby="exampleModalLabel"
+            aria-hidden="true"
+        >
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <!-- Modal Header -->
+                    <div class="modal-header">
+                        <h4 class="modal-title" id="exampleModalLabel">
+                            Delete user
+                        </h4>
+                        <button
+                            type="button"
+                            class="close"
+                            data-dismiss="modal"
+                        >
+                            &times;
+                        </button>
+                    </div>
+
+                    <!-- Modal body -->
+                    <div class="modal-body">
+                        Do you want to delete user
+                        <strong id="delname"></strong>?
+                    </div>
+                    <input type="hidden" id="delid" />
+                    <!-- Modal footer -->
+                    <div class="modal-footer">
+                        <button
+                            type="button"
+                            class="btn btn-danger"
+                            onclick="delete_user()"
+                        >
+                            Delete
+                        </button>
+                        <button
+                            type="button"
+                            class="btn btn-dark"
+                            data-dismiss="modal"
+                        >
+                            Cancle
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- End Confirm delete -->
+
+        <!-- modal edit user -->
+        <div id="editUserModal" class="modalUserEdit">
+            <div class="modal-contentUser">
+                <span class="closeEdit">×</span>
+                <form id="editUserForm" method="post">
+                    <h2 style="text-align: center; text-transform: uppercase">
+                        Edit user information
+                    </h2>
+                    <label for="fullname"
+                        >Fullname:<span style="color: red">*</span></label
+                    >
+                    <input
+                        type="text"
+                        id="fullname"
+                        name="fullname"
+                        value="abc"
+                        required
+                    />
+
+                    <label for="email"
+                        >Email:<span style="color: red">*</span></label
+                    >
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        value="abc@gmail.com"
+                        disabled
+                    />
+
+                    <label for="phone">Phone Number:</label>
+                    <input type="tel" id="phone" name="phone" value="123" />
+
+                    <!-- <label for="password"
+                        >Password:<span style="color: red">*</span></label
+                    >
+                    <input
+                        type="text"
+                        id="password"
+                        name="password"
+                        value="abcde"
+                        required
+                    /> -->
+
+                    <label for="gender">Gender:</label>
+                    <select id="gender" name="gender">
+                        <option value="" disabled selected hidden>
+                            Choose an option
+                        </option>
+                        <option value="female">Female</option>
+                        <option value="male">Male</option>
+                        <option value="other">other</option>
+                    </select>
+
+                    <!-- <label for="birthday">Birthday:</label>
+                    <input
+                        type="date"
+                        id="birthday"
+                        name="birthday"
+                        value="14/04/2024"
+                    /> -->
+                    <input type="hidden" id="editid" />
+                    <button type="button" class="confirm" onclick="do_update()">
+                        Confirm
+                    </button>
+                </form>
+            </div>
+        </div>
+        <script>
+            // Search function
+            function SearchUsers() {
+                var input, filter, table, tr, tdName, tdPhone, i;
+                input = document.getElementById("mySearch");
+                filter = input.value.toUpperCase();
+                table = document.getElementById("myTable");
+                tr = table.getElementsByTagName("tr");
+                for (i = 0; i < tr.length; i++) {
+                    tdName = tr[i].getElementsByTagName("td")[1];
+                    tdPhone = tr[i].getElementsByTagName("td")[3];
+                    if (tdName || tdPhone) {
+                        if (
+                            tdName.textContent.toUpperCase().indexOf(filter) >
+                                -1 ||
+                            tdPhone.textContent.toUpperCase().indexOf(filter) >
+                                -1
+                        ) {
+                            tr[i].style.display = "";
+                        } else {
+                            tr[i].style.display = "none";
+                        }
+                    }
+                }
+            }
+            // Modal Edit popup
+            var modalEdit = document.getElementById("editUserModal");
+            var btn = document.getElementsByClassName("editTable")[0];
+            var span = document.getElementsByClassName("closeEdit")[0];
+
+            function editUser(id) {
+                let name = $("#tr" + id).find("td")[1].innerText;
+                let email = $("#tr" + id).find("td")[2].innerText;
+                let gender = $("#tr" + id).find("td")[3].innerText;
+                let phoneNumber = $("#tr" + id).find("td")[4].innerText;
+                let password = $("#tr" + id).find("td")[5].innerText;
+
+                $("#fullname").val(name);
+                $("#email").val(email);
+                $("#password").val(id);
+                $("#gender").val(gender);
+                $("#phone").val(phoneNumber);
+                $("#editid").val(id);
+                modalEdit.style.display = "block";
+            }
+
+            function do_update() {
+                let uid = $("#editid").val();
+                console.log($("#fullname").val());
+
+                let user = {
+                    name: $("#fullname").val(),
+                    email: $("#email").val(),
+                    phone: $("#phone").val(),
+                    gender: $("#gender").val(),
+                };
+
+                $.ajax({
+                    url: "/account/edit/" + uid,
+                    method: "PUT",
+                    data: user,
+                    success: function (data) {
+                        modalEdit.style.display = "none";
+
+                        $("#tr" + uid)
+                            .find("td:eq(1)")
+                            .text(user.name);
+                        $("#tr" + uid)
+                            .find("td:eq(2)")
+                            .text(user.email);
+                        $("#tr" + uid)
+                            .find("td:eq(3)")
+                            .text(user.gender);
+                        $("#tr" + uid)
+                            .find("td:eq(4)")
+                            .text(user.phone);
+                    },
+                    error: function (xhr, status, error) {
+                        alert(error);
+                    },
+                });
+            }
+            span.onclick = function () {
+                modalEdit.style.display = "none";
+                $("#exampleModal").modal("hide");
+            };
+            window.onclick = function (event) {
+                if (event.target == modalEdit) {
+                    modalEdit.style.display = "none";
+                    $("#exampleModal").modal("hide");
+                }
+            };
+
+            //del user
+            function del_user(id) {
+                let ht = $("#tr" + id).find("td")[1].innerText;
+                $("#delname").text(ht);
+                $("#delid").text(id);
+                $("#exampleModal").modal("show");
+            }
+
+            function delete_user() {
+                let id = $("#delid").text();
+
+                $.ajax({
+                    url: "/account/delete/" + id,
+                    method: "delete",
+                    success: function (data) {
+                        $("#tr" + id).remove();
+                        $("#exampleModal").modal("hide");
+                    },
+                    error: function (xhr, status, error) {
+                        alert(error);
+                    },
+                });
+            }
+        </script>
+    </body>
+</html>

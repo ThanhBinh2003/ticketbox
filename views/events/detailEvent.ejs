@@ -1,0 +1,178 @@
+<!-- HTML -->
+<!DOCTYPE html>
+<html lang="vi">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link href="/stylesheets/detailEvent.css" rel="stylesheet" />
+    </head>
+
+    <body>
+        <div id="loadingOverlay">
+            <div class="loader"></div>
+        </div>
+        <section class="event-container">
+            <input
+                type="hidden"
+                id="hiddenInput"
+                name="hiddenInputName"
+                value="<%= user.email %>"
+            />
+            <input
+                type="hidden"
+                id="userId"
+                name="hiddenInputName"
+                value="<%= user._id %>"
+            />
+        </section>
+        <script>
+            function showLoading() {
+                document.getElementById("loadingOverlay").style.display =
+                    "block";
+            }
+
+            function hideLoading() {
+                document.getElementById("loadingOverlay").style.display =
+                    "none";
+            }
+            // Lấy đường dẫn URL hiện tại
+            var path = window.location.pathname;
+
+            // Tách thành mảng các phần của đường dẫn bằng dấu '/'
+            var parts = path.split("/");
+
+            // Lấy giá trị id từ phần tử cuối cùng trong mảng parts
+            var eventId = parts[parts.length - 1];
+            const eventIn = document.querySelector(".event-container");
+            const render = (data) => {
+                let event = data[0];
+                let html = `
+                    <div class="event-invitation">
+                        <div class="event-background">
+                            <img src= ${
+                                event.picture ?? "/images/detailEvent(test).jpg"
+                            } 
+                            width="100%" height="350px" alt="Event Background" />
+                        </div>
+                        <div class="event-details">
+                            <h1>${event.eventName}</h1>
+                            <div class="event-info">
+                                <div class="date-duration">
+                                    <p>
+                                        <span style="color: #1e43a4; font-weight: 600"
+                                            >Start Date:&nbsp;</span
+                                        >${event.startDate}
+                                    </p>
+                                    <p>
+                                        <span style="color: #1e43a4; font-weight: 600"
+                                            >End Date:&nbsp;</span
+                                        > ${event.endDate}
+                                    </p>
+                                    <p>
+                                        <span style="color: #1e43a4; font-weight: 600"
+                                            >Duration:&nbsp;</span
+                                        >${event.duration.startTime} - ${
+                    event.duration.endTime
+                }
+                                    </p>
+                                </div>
+                                <button type="button" class="register-btn" onclick="send_register()">
+                                    Register for the event
+                                </button>
+                                </div>
+                                <p class="contentEvent">${
+                                    event.contentEvent
+                                }</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                eventIn.innerHTML = html;
+            };
+            var userEmail = document.getElementById("hiddenInput").value;
+            var userId = document.getElementById("userId").value;
+            let event = "";
+            const getEvent = async () => {
+                const url = `${window.location.origin}/getEventById/${eventId}`;
+                try {
+                    const res = await fetch(url);
+                    const data = await res.json();
+                    render(data.data);
+                    event = data.data[0];
+                    return data;
+                } catch (error) {
+                    console.log(error);
+                }
+            };
+
+            const init = async () => {
+                const res = await getEvent();
+            };
+            init();
+
+            async function send_register() {
+                try {
+                    let listEmail = [];
+                    console.log(userEmail);
+                    if (!userEmail) {
+                        return alert("Please login again!");
+                    }
+                    listEmail.push(userEmail);
+                    showLoading();
+                    const res = await fetch(
+                        `${window.location.origin}/sendEventMail`,
+                        {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json",
+                            },
+                            body: JSON.stringify({
+                                emails: listEmail,
+                                eventName: event.eventName,
+                                content: `Hi friend, \n\nYou are receiving this email because you registerd for the event ${event.eventName}, we hope you will be there \n\nStart date: ${event.startDate}, end date: ${event.endDate}\n\nDuration: ${event.duration.startTime} to ${event.duration.endTime}`,
+                                imageUrl: event.picture,
+                            }),
+                        }
+                    );
+
+                    if (res.status === 200) {
+                        const data = await res.json();
+                        updateEvent(userId, userEmail);
+                    }
+                } catch (error) {
+                    hideLoading();
+                    console.log(error);
+                }
+            }
+
+            async function updateEvent(uid, userEmail) {
+                try {
+                    var currentTime = new Date();
+                    let users = {
+                        userId: userId,
+                        email: userEmail,
+                        registerTime: currentTime,
+                    };
+                    const res = await fetch(
+                        `${window.location.origin}/edit/${event._id}`,
+                        {
+                            method: "PUT",
+                            headers: {
+                                "Content-Type": "application/json",
+                            },
+                            body: JSON.stringify({ users: users }),
+                        }
+                    );
+                    if (res.status === 200) {
+                        const data = await res.json();
+                        alert("Send email success");
+                        hideLoading();
+                    }
+                } catch (error) {
+                    hideLoading();
+                    console.log(error);
+                }
+            }
+        </script>
+    </body>
+</html>

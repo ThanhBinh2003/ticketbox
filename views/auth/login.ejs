@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Login</title>
+        <link rel="icon" type="image/x-icon" href="images/logo.png" />
+        <link href="/stylesheets/loginAdmin.css" rel="stylesheet" />
+        <link
+            href="https://stackpath.bootstrapcdn.com/bootstrap/5.0.0-alpha1/css/bootstrap.min.css"
+            rel="stylesheet"
+        />
+        <script src="https://stackpath.bootstrapcdn.com/bootstrap/5.0.0-alpha1/js/bootstrap.bundle.min.js"></script>
+    </head>
+
+    <body>
+        <form class="formLoginAdmin" onsubmit="login">
+            <h1 class="text-center mb-4">WELCOME FRIEND</h1>
+
+            <div class="text-center" id="loading-login" style="display: none">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden"></span>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <label for="username" class="col-sm-2 col-form-label"
+                    >Username:</label
+                >
+                <div class="col-sm-10">
+                    <input
+                        type="text"
+                        id="username"
+                        placeholder="Please enter your username"
+                        name="username"
+                        value=""
+                        class="form-control"
+                    />
+                </div>
+            </div>
+            <div class="row mb-3">
+                <label for="password" class="col-sm-2 col-form-label"
+                    >Password:</label
+                >
+                <div class="col-sm-10">
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Please enter your password"
+                        value=""
+                        class="form-control"
+                    />
+                </div>
+            </div>
+            <div class="d-grid gap-4 col-4 mx-auto btnLogin">
+                <input
+                    class=""
+                    type="button"
+                    value="Log In"
+                    onclick="login()"
+                />
+            </div>
+
+            <span class="psw"
+                >Don't have an account?
+                <a href="/auth/register" class="signup-link"
+                    >Signup now</a
+                ></span
+            >
+        </form>
+    </body>
+</html>
+
+<script>
+    let loading = document.getElementById("loading-login");
+    //check enter key
+    document.addEventListener("keyup", (e) => {
+        if (e.key === "Enter") {
+            login();
+        }
+    });
+
+    async function login() {
+        if (loading && loading.style.display === "none") {
+            loading.style.display = "block";
+        }
+
+        const username = document.querySelector("#username").value;
+        const password = document.querySelector("#password").value;
+
+        const data = {
+            username,
+            password,
+        };
+
+        try {
+            const res = await fetch("/auth/login", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(data),
+            });
+            const result = await res.json();
+            if (res.status === 200) {
+                loading.style.display = "none";
+                if (result.data.role === "admin") window.location.href = "/";
+                else window.location.href = "/userEvent";
+            } else {
+                loading.style.display = "none";
+                alert(result.message);
+            }
+        } catch (error) {
+            console.log(error);
+            loading.style.display = "none";
+        }
+    }
+</script>

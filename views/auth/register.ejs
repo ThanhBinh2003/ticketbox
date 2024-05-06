@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link rel="icon" type="image/x-icon" href="images/logo.png" />
+        <link rel="stylesheet" href="/stylesheets/infoUser.css" />
+    </head>
+
+    <body>
+        <section class="formInfo-container">
+            <form>
+                <h1 style="text-align: center; padding-bottom: 2%">Register</h1>
+                <label for="fullname"
+                    >Fullname:<span style="color: red">*</span></label
+                >
+                <input
+                    type="text"
+                    id="fullName"
+                    placeholder="Your fullname"
+                    value=""
+                    required
+                />
+
+                <label for="email"
+                    >Email:<span style="color: red">*</span></label
+                >
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="Your email"
+                    value=""
+                    required
+                />
+
+                <label for="tel">Phone number:</label>
+                <input
+                    type="tel"
+                    id="phoneNumber"
+                    placeholder="Your phone number"
+                    value=""
+                />
+
+                <label for="password"
+                    >Password:<span style="color: red">*</span></label
+                >
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Password"
+                    value=""
+                    required
+                />
+                <label for="password"
+                    >Re-Password:<span style="color: red">*</span></label
+                >
+                <input
+                    type="password"
+                    id="rePassword"
+                    placeholder="Password"
+                    value=""
+                    required
+                />
+
+                <label for="gender">Gender:</label>
+                <select value="female" id="gender">
+                    <option value="female">Female</option>
+                    <option value="male">Male</option>
+                    <option value="other">other</option>
+                </select>
+
+                <div class="btn-ActionProfile">
+                    <button
+                        type="button"
+                        class="btnChangePwd"
+                        onclick="register_user()"
+                    >
+                        Save
+                    </button>
+                </div>
+            </form>
+        </section>
+        <div id="loadingOverlay" class="overlay">
+            <div class="loader"></div>
+        </div>
+        <script>
+            function showLoading() {
+                document.getElementById("loadingOverlay").style.display =
+                    "block";
+            }
+
+            function hideLoading() {
+                document.getElementById("loadingOverlay").style.display =
+                    "none";
+            }
+
+            async function register_user() {
+                try {
+                    showLoading();
+                    let password = $("#password").val();
+                    let rePassword = $("#rePassword").val();
+                    if (password !== rePassword) {
+                        alert("Password and re-password do not match!");
+                        hideLoading();
+                        return;
+                    }
+                    let fullName = $("#fullName").val();
+                    let email = $("#email").val();
+                    let phoneNumber = $("#phoneNumber").val();
+                    let gender = $("#gender").val();
+
+                    let body = {
+                        name: fullName,
+                        email: email,
+                        password: password,
+                        role: "user",
+                        phone: phoneNumber,
+                        gender: gender,
+                    };
+
+                    console.log(body);
+
+                    const res = await fetch("/auth/register", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                        },
+                        body: JSON.stringify(body),
+                    });
+                    const data = await res.json();
+                    if (res.status === 200) {
+                        hideLoading();
+                        window.location.href = "/auth/login";
+                    } else {
+                        hideLoading();
+                        alert(data.message);
+                    }
+                } catch (error) {
+                    hideLoading();
+                    console.log(error);
+                }
+            }
+        </script>
+    </body>
+</html>

@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <link rel="icon" type="image/x-icon" href="/images/logo.png" />
+        <link href="/stylesheets/manageEvent.css" rel="stylesheet" />
+        <link
+            href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css"
+            rel="stylesheet"
+        />
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    </head>
+
+    <body>
+        <div class="btn-container">
+            <button type="button" id="btnSendEvent" class="btnSendEvent">
+                Send Event Registration Notifications
+            </button>
+            <button type="button" id="btnCreateEvent" class="btnCreateEvent">
+                Create Event
+            </button>
+        </div>
+        <div id="loadingOverlay">
+            <div class="loader"></div>
+        </div>
+        <table class="admin-event">
+            <thead>
+                <tr>
+                    <th>No.</th>
+                    <th>Event Name</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th>State</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody></tbody>
+        </table>
+        <!-- The Popup send noti  -->
+        <div id="SendInfoEvent" class="popupSend">
+            <div class="popup-content">
+                <span class="close">×</span>
+                <h2>Send Notification</h2>
+                <form class="formSendNoti">
+                    <div class="emailUser" style="margin-bottom: 2%">
+                        <label for="emails"
+                            >Users' Emails:<span style="color: red"
+                                >*</span
+                            ></label
+                        ><br />
+                        <input
+                            type="file"
+                            id="fileInput"
+                            name="fileInput"
+                            accept=".csv"
+                        /><br />
+                        <!-- Add this line -->
+
+                        <select
+                            id="emails"
+                            name="emails"
+                            multiple="multiple"
+                            style="width: 100%"
+                        >
+                            <option value="example1@gmail.com">
+                                thuytien@gmail.com
+                            </option>
+                            <option value="example2@gmail.com">
+                                camtu@gmail.com
+                            </option>
+                            <option value="example2@gmail.com">
+                                thanhbinh@gmail.com
+                            </option></select
+                        ><br />
+                    </div>
+                    <div class="eventUser" style="margin-bottom: 2%">
+                        <label for="event"
+                            >Event:<span style="color: red">*</span></label
+                        ><br />
+                        <select
+                            id="eventSelect"
+                            class="event-select"
+                            multiple="multiple"
+                            style="width: 100%"
+                        >
+                            <option value="">Tất cả</option></select
+                        ><br />
+                    </div>
+                    <label for="content">Content:</label><br />
+                    <textarea
+                        id="content"
+                        name="content"
+                        style="
+                            padding: 1%;
+                            resize: none;
+                            width: 98%;
+                            height: 100px;
+                            font-size: 18px;
+                        "
+                    ></textarea
+                    ><br />
+                </form>
+                <div class="btnActionEvent">
+                    <button class="CloseNotiE">Close</button>
+                    <button class="SendNotiE" onclick="sendEmail()">
+                        Send Notification
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- The Popup create event-->
+        <div id="createEventPopup" class="popupCreateE">
+            <div class="popup-content">
+                <span class="close">&times;</span>
+                <h2>Create Event</h2>
+                <form id="createEventForm" style="padding-top: 4%">
+                    <label for="eventImage"
+                        >Event Image:<span style="color: red">*</span></label
+                    >
+                    <input
+                        type="file"
+                        id="eventImage"
+                        name="eventImage"
+                        onchange="previewImage(event)"
+                    /><br />
+                    <img
+                        id="imagePreview"
+                        src="#"
+                        alt="Event Image Preview"
+                        style="display: none"
+                    /><br />
+                    <div class="Ename" style="padding-bottom: 5%">
+                        <label for="eventName"
+                            >Event Name:<span style="color: red">*</span></label
+                        >
+                        <input
+                            type="text"
+                            id="eventName"
+                            name="eventName"
+                            style="width: 77%"
+                        />
+                    </div>
+                    <div class="TimeE" style="padding-bottom: 5%">
+                        <label for="startDate"
+                            >Start Date:<span style="color: red">*</span></label
+                        >
+                        <input
+                            type="date"
+                            id="startDate"
+                            name="startDate"
+                            style="width: 30%"
+                        />
+                        <label for="endDate"
+                            >&nbsp;&nbsp;End Date:<span style="color: red"
+                                >*</span
+                            ></label
+                        >
+                        <input
+                            type="date"
+                            id="endDate"
+                            name="endDate"
+                            style="width: 30%"
+                        /><br />
+                    </div>
+                    <div class="durationE" style="padding-bottom: 5%">
+                        <label for="duration"
+                            >Duration:<span style="color: red">*</span></label
+                        >
+                        <input
+                            type="time"
+                            id="startTime"
+                            name="startTime"
+                            style="width: 30%"
+                        />
+                        &nbsp;<b>-</b>&nbsp;
+                        <input
+                            type="time"
+                            id="endTime"
+                            name="endTime"
+                            style="width: 30%"
+                        /><br />
+                    </div>
+                    <label for="status"
+                        >Status:<span style="color: red">*</span></label
+                    >
+                    <select id="status" name="status" style="width: 87%">
+                        <option value="true">Open</option>
+                        <option value="false">Closed</option></select
+                    ><br />
+                    <div class="contentE" style="padding-top: 3%">
+                        <label for="content"
+                            >Content:<span style="color: red">*</span></label
+                        ><br />
+                        <textarea
+                            id="content"
+                            name="content"
+                            style="
+                                padding: 1%;
+                                resize: none;
+                                width: 94%;
+                                height: 100px;
+                                font-size: 18px;
+                            "
+                        ></textarea
+                        ><br />
+                    </div>
+                    <div class="btnActionCreateEvent">
+                        <button class="CloseEvent" type="button">Close</button>
+                        <button
+                            class="CreateEvent"
+                            type="button"
+                            onclick="create_event()"
+                        >
+                            Create Event
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- The Popup Edit Event -->
+        <div id="editEventPopup" class="popupEditE">
+            <div class="popup-content">
+                <span class="close">×</span>
+                <h2>Edit Event</h2>
+                <form id="editEventForm" style="padding-top: 4%">
+                    <label for="eventImage"
+                        >Event Image:<span style="color: red">*</span></label
+                    >
+                    <input
+                        type="file"
+                        id="editEventImage"
+                        name="eventImage"
+                        onchange="previewImage(event)"
+                    /><br />
+                    <!-- Chỉnh lại hình ảnh giúp t nha -->
+                    <img
+                        id="editImagePreview"
+                        src=""
+                        alt="Event Image"
+                        style="display: inline-block"
+                    /><br />
+                    <div class="Ename" style="padding-bottom: 5%">
+                        <label for="eventName"
+                            >Event Name:<span style="color: red">*</span></label
+                        >
+                        <input
+                            type="text"
+                            value="Event 1"
+                            id="editEventName"
+                            name="eventName"
+                            style="width: 77%"
+                        />
+                    </div>
+                    <div class="TimeE" style="padding-bottom: 5%">
+                        <label for="startDate"
+                            >Start Date:<span style="color: red">*</span></label
+                        >
+                        <input
+                            type="date"
+                            id="editStartDate"
+                            name="startDate"
+                            style="width: 27%"
+                        />
+                        <label for="endDate"
+                            >  End Date:<span style="color: red">*</span></label
+                        >
+                        <input
+                            type="date"
+                            id="editEndDate"
+                            name="endDate"
+                            style="width: 27%"
+                        /><br />
+                    </div>
+                    <div class="durationE" style="padding-bottom: 5%">
+                        <label for="duration"
+                            >Duration:<span style="color: red">*</span></label
+                        >
+                        <input
+                            type="time"
+                            id="editStartTime"
+                            name="startTime"
+                            style="width: 30%"
+                        />
+                         <b>-</b> 
+                        <input
+                            type="time"
+                            id="editEndTime"
+                            name="endTime"
+                            style="width: 30%"
+                        /><br />
+                    </div>
+                    <label for="status"
+                        >Status:<span style="color: red">*</span></label
+                    >
+                    <select id="editStatus" name="status" style="width: 87%">
+                        <option value="true">Open</option>
+                        <option value="false">Closed</option></select
+                    ><br />
+                    <div class="contentE" style="padding-top: 3%">
+                        <label for="editcontent"
+                            >Content:<span style="color: red">*</span></label
+                        ><br />
+                        <textarea
+                            id="editcontent"
+                            name="editcontent"
+                            style="
+                                padding: 1%;
+                                resize: none;
+                                width: 94%;
+                                height: 100px;
+                                font-size: 18px;
+                            "
+                        ></textarea
+                        ><br />
+                    </div>
+                    <input type="hidden" id="editid" />
+                    <div class="btnActionEditEvent">
+                        <button class="CloseEvent">Close</button>
+                        <button
+                            type="button"
+                            class="EditEvent"
+                            onclick="do_edit()"
+                        >
+                            Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Confirm delete -->
+        <div
+            class="modal fade"
+            id="exampleModal"
+            tabindex="-1"
+            role="dialog"
+            aria-labelledby="exampleModalLabel"
+            aria-hidden="true"
+        >
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <!-- Modal Header -->
+                    <div class="modal-header">
+                        <h4 class="modal-title" id="exampleModalLabel">
+                            Delete user
+                        </h4>
+                        <button
+                            type="button"
+                            class="close"
+                            data-dismiss="modal"
+                        >
+                            &times;
+                        </button>
+                    </div>
+
+                    <!-- Modal body -->
+                    <div class="modal-body">
+                        Do you want to delete event
+                        <strong id="delname"></strong>?
+                    </div>
+                    <input type="hidden" id="delid" />
+                    <!-- Modal footer -->
+                    <div class="modal-footer">
+                        <button
+                            type="button"
+                            class="btn btn-danger"
+                            onclick="do_delete()"
+                        >
+                            Delete
+                        </button>
+                        <button
+                            type="button"
+                            class="btn btn-dark"
+                            data-dismiss="modal"
+                        >
+                            Cancle
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- End Confirm delete -->
+
+        <script>
+            $(document).ready(function () {
+                $("#emails").select2({
+                    tags: true,
+                    tokenSeparators: [",", " "],
+                });
+                $("#eventSelect").select2({
+                    tags: true,
+                    maximumSelectionLength: 1,
+                });
+            });
+
+            // Popup for "Send Event Registration Notifications"
+            var popupSend = document.getElementById("SendInfoEvent");
+            var btnSend = document.getElementById("btnSendEvent");
+            var spanSend = document.getElementsByClassName("close")[0];
+
+            var closeNotiEButton = document.querySelector(".CloseNotiE");
+            closeNotiEButton.onclick = function () {
+                popupSend.style.display = "none";
+            };
+
+            spanSend.onclick = function () {
+                popupSend.style.display = "none";
+            };
+            window.onclick = function (event) {
+                if (event.target == popupSend) {
+                    popupSend.style.display = "none";
+                }
+            };
+
+            // Popup for "Create Event"
+            var popupCreate = document.getElementById("createEventPopup");
+            var btnCreate = document.getElementById("btnCreateEvent");
+            var spanCreate = document.getElementsByClassName("close")[1];
+
+            btnCreate.onclick = function () {
+                popupCreate.style.display = "block";
+            };
+
+            spanCreate.onclick = function () {
+                popupCreate.style.display = "none";
+            };
+
+            window.onclick = function (event) {
+                if (event.target == popupCreate) {
+                    popupCreate.style.display = "none";
+                }
+            };
+
+            // preview image
+            function previewImage(event) {
+                var reader = new FileReader();
+                reader.onload = function () {
+                    var output = document.getElementById("imagePreview");
+                    output.src = reader.result;
+                    output.style.display = "block";
+                };
+                reader.readAsDataURL(event.target.files[0]);
+            }
+
+            // Popup for "Edit Event"
+            var popupEdit = document.getElementById("editEventPopup");
+            var btnEdit = document.getElementsByClassName("editTable");
+            var spanEdit = document.getElementsByClassName("close")[2]; // Adjust the index if necessary
+
+            // Function to open the Edit Event popup
+            function openEditPopup() {
+                popupEdit.style.display = "block";
+            }
+
+            // Function to close the Edit Event popup
+            function closeEditPopup() {
+                popupEdit.style.display = "none";
+            }
+
+            // Attach the openEditPopup function to the click event of each edit button
+            Array.from(btnEdit).forEach(function (button) {
+                button.addEventListener("click", openEditPopup);
+            });
+
+            // Attach the closeEditPopup function to the click event of the close button
+            spanEdit.addEventListener("click", closeEditPopup);
+
+            // Close the popup if the user clicks outside of it
+            window.addEventListener("click", function (event) {
+                if (event.target == popupEdit) {
+                    closeEditPopup();
+                }
+            });
+
+            // Function to preview the image for the Edit Event popup
+            function previewEditImage(event) {
+                var reader = new FileReader();
+                reader.onload = function () {
+                    var output = document.getElementById("editImagePreview");
+                    output.src = reader.result;
+                    output.style.display = "block";
+                };
+                reader.readAsDataURL(event.target.files[0]);
+            }
+
+            // Attach the previewEditImage function to the change event of the file input
+            document
+                .getElementById("editEventImage")
+                .addEventListener("change", previewEditImage);
+
+            // show loading
+            function showLoading() {
+                document.getElementById("loadingOverlay").style.display =
+                    "block";
+            }
+
+            function hideLoading() {
+                document.getElementById("loadingOverlay").style.display =
+                    "none";
+            }
+
+            //
+            const eventTbody = document.querySelector(".admin-event tbody");
+            const selectNoti = document.querySelector(".eventSelect option");
+            let listEvent = [];
+            let listUser = [];
+            let listEmail = [];
+            let total = 0;
+
+            const render = (events) => {
+                let html = "";
+                events.forEach((event, index) => {
+                    html += `
+                    <tr id ='tr${event._id}'>
+                        <td>${
+                            index + 1 < 10 ? `0${index + 1}` : `${index + 1}`
+                        }</td>
+                        <td>${event.eventName}</td>
+                        <td>${event.startDate}</td>
+                        <td>${event.endDate}</td>
+                        <td>${event.state ? "Open" : "Closed"}</td>
+                        <td>
+                            <button type="button" class="editTable" onclick="edit_event('${index}', '${
+                        event._id
+                    }')">Edit</button>
+                            <button type="button" class="detailTable" onclick="redirectToDetailPage('${
+                                event._id
+                            }')">Detail</button>
+                            <button type="button" class="deleteTable" onclick="delete_event('${
+                                event._id
+                            }')">Delete</button>
+                        </td>
+                    </tr>`;
+                });
+                eventTbody.innerHTML = html;
+            };
+
+            function redirectToDetailPage(eid) {
+                // Chuyển hướng sang đường link khác
+                window.location.href = `${window.location.origin}/listUser/${eid}`;
+            }
+
+            const getEvents = async () => {
+                const url = `${window.location.origin}/getEvent`;
+                try {
+                    const res = await fetch(url);
+                    const data = await res.json();
+                    listEvent = data.data;
+                    render(data.data);
+                    return data;
+                } catch (error) {
+                    console.log(error);
+                }
+            };
+
+            const getUsers = async () => {
+                const url = `${window.location.origin}/account/getAccount`;
+                try {
+                    const res = await fetch(url);
+                    const data = await res.json();
+                    listUser = data.data;
+                } catch (error) {
+                    console.log(error);
+                }
+            };
+
+            const init = async () => {
+                const res = await getEvents();
+            };
+            const initUser = async () => {
+                const res = await getUsers();
+            };
+
+            init();
+            initUser();
+
+            //take event
+            btnSend.onclick = function () {
+                let html = "";
+                listEvent.forEach((event, index) => {
+                    html += `
+                        <option value="${event._id}">
+                            ${event.eventName}
+                        </option>
+                    `;
+                });
+                document.getElementById("eventSelect").innerHTML = html;
+                let htmlUser = "";
+                listUser.forEach((user, index) => {
+                    htmlUser += `
+                        <option value="${user._id}">
+                            ${user.email}
+                        </option>
+                    `;
+                });
+                document.getElementById("emails").innerHTML = htmlUser;
+                popupSend.style.display = "block";
+            };
+
+            //delete event
+            function delete_event(id) {
+                let ht = $("#tr" + id).find("td")[1].innerText;
+                $("#delname").text(ht);
+                $("#delid").text(id);
+                $("#exampleModal").modal("show");
+            }
+            function do_delete() {
+                let id = $("#delid").text();
+
+                $.ajax({
+                    url: "/delete/" + id,
+                    method: "delete",
+                    success: function (data) {
+                        $("#exampleModal").modal("hide");
+                        init();
+                    },
+                    error: function (xhr, status, error) {
+                        alert(error);
+                    },
+                });
+            }
+
+            // create event
+            async function create_event() {
+                try {
+                    showLoading();
+                    const file = $("#eventImage")[0].files[0];
+                    let imageUrl = undefined;
+                    if (file) {
+                        imageUrl = await uploadImage(file, "event");
+                    }
+
+                    let body = {
+                        eventName: $("#eventName").val(),
+                        startDate: $("#startDate").val().toString(),
+                        endDate: $("#endDate").val().toString(),
+                        duration: {
+                            startTime: $("#startTime").val(),
+                            endTime: $("#endTime").val(),
+                        },
+                        state: $("#status").val(),
+                        contentEvent: $(
+                            "#createEventForm textarea#content"
+                        ).val(),
+                        image: imageUrl,
+                    };
+                    const res = await fetch(`/add`, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                        },
+                        body: JSON.stringify(body),
+                    });
+                    const data = await res.json();
+                    if (res.status === 200) {
+                        $("#createEventPopup").hide();
+                        init();
+                    }
+                    hideLoading();
+                } catch (error) {
+                    console.log(error);
+                    hideLoading();
+                }
+            }
+
+            function edit_event(index, id) {
+                let eventData = listEvent[index];
+                let eventName = eventData.eventName;
+                let startDate = eventData.startDate;
+                let endDate = eventData.endDate;
+                let duration = eventData.duration;
+                let state = eventData.state;
+                let contentEvent = eventData.contentEvent;
+                let image = eventData.picture ?? "";
+
+                $("#editEventName").val(eventName);
+                $("#editStartDate").val(startDate);
+                $("#editEndDate").val(endDate);
+                $("#editEventPopup #editStatus").val(
+                    (state === "Open").toString()
+                );
+                $("#editcontent").val(contentEvent);
+                $("#editStartTime").val(duration.startTime);
+                $("#editEndTime").val(duration.endTime);
+                var output = document.getElementById("editImagePreview");
+                if (image) {
+                    output.src = image;
+                } else {
+                    output.src = "";
+                }
+
+                $("#editid").val(id);
+                popupEdit.style.display = "block";
+            }
+
+            async function do_edit() {
+                try {
+                    showLoading();
+                    let eid = $("#editid").val();
+                    const file = $("#editEventImage")[0].files[0];
+                    let imageUrl = undefined;
+                    if (file) {
+                        imageUrl = await uploadImage(file, "event");
+                    }
+                    let body = {
+                        eventName: $("#editEventName").val(),
+                        startDate: $("#editStartDate").val(),
+                        duration: {
+                            startTime: $("#editStartTime").val(),
+                            endTime: $("#editEndTime").val(),
+                        },
+                        endDate: $("#editEndDate").val(),
+                        state: $("#editEventPopup #editStatus").val(),
+                        contentEvent: $("#editcontent").val(),
+                        image: imageUrl,
+                    };
+
+                    const res = await fetch(`edit/${eid}`, {
+                        method: "PUT",
+                        headers: {
+                            "Content-Type": "application/json",
+                        },
+                        body: JSON.stringify(body),
+                    });
+                    const data = await res.json();
+                    if (res.status === 200) {
+                        popupEdit.style.display = "none";
+                        init();
+                    }
+                    hideLoading();
+                } catch (error) {
+                    console.log(error);
+                    hideLoading();
+                }
+            }
+
+            //read file
+            function parseCSV(data) {
+                const lines = data.split("\n");
+                const result = [];
+
+                for (let i = 0; i < lines.length; ++i) {
+                    const line = lines[i].trim();
+                    if (line) {
+                        const parts = line.split(",");
+                        result.push(parts);
+                    }
+                }
+                return result;
+            }
+
+            function readFile(inputFile) {
+                const file = inputFile.files[0];
+                const reader = new FileReader();
+
+                reader.onload = function (e) {
+                    const contents = e.target.result;
+                    const data = parseCSV(contents);
+                    data.forEach((email) => {
+                        listEmail.push(email[1]);
+                    });
+                    console.log(listEmail);
+                };
+                reader.readAsText(file);
+            }
+
+            document
+                .getElementById("fileInput")
+                .addEventListener("change", function () {
+                    listEmail = [];
+                    readFile(this);
+                });
+
+            let select = document.getElementById("emails");
+
+            // Gắn sự kiện change
+            select.addEventListener("change", function () {
+                // Xóa tất cả các phần tử trong mảng selectedValues
+                listEmail = [];
+
+                // Lặp qua tất cả các option và kiểm tra xem option nào đã được chọn
+                for (let i = 0; i < select.options.length; i++) {
+                    let option = select.options[i];
+                    if (option.selected) {
+                        listEmail.push(option.value);
+                    }
+                }
+            });
+
+            const sendEmail = async () => {
+                try {
+                    let eventId = $("#eventSelect").val();
+                    console.log(listEmail);
+                    let chooseEvent = listEvent.find(
+                        (data) => data._id === eventId[0]
+                    );
+
+                    if (listEmail.length === 0)
+                        return alert("Please input your email");
+
+                    showLoading();
+                    const res = await fetch(
+                        `${window.location.origin}/events/sendEventMail`,
+                        {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json",
+                            },
+                            body: JSON.stringify({
+                                emails: listEmail,
+                                eventName: chooseEvent.eventName,
+                                content: `Hi friend, \n\nYou are receiving this email because you registerd for the event ${chooseEvent.eventName}, we hope you will be there \n\nStart date: ${chooseEvent.startDate}, end date: ${chooseEvent.endDate}\n\nDuration: ${chooseEvent.duration.startTime} to ${chooseEvent.duration.endTime}`,
+                                imageUrl: chooseEvent.picture,
+                            }),
+                        }
+                    );
+
+                    if (res.status === 200) {
+                        const data = await res.json();
+                        alert("Send email success");
+                        hideLoading();
+                    }
+                } catch (error) {
+                    hideLoading();
+                    console.log(error);
+                }
+            };
+        </script>
+    </body>
+</html>

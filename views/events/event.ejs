@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <link rel="icon" type="image/x-icon" href="/images/logo.png" />
+        <link href="/stylesheets/event.css" rel="stylesheet" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Event</title>
+    </head>
+
+    <body>
+        <!--  -->
+
+        <h1>Upcoming Event</h1>
+        <div class="upEvent-container">
+            <!-- Event cards -->
+            <div class="event-card">
+                <img
+                    src="/images/detailEvent(test).jpg"
+                    alt="Hình Ảnh Sự Kiện"
+                    class="event-image"
+                />
+                <h2 style="text-align: center">ABC</h2>
+                <p style="text-align: left !important">
+                    <span style="color: #1e43a4; font-weight: 500"
+                        >Start date:</span
+                    >
+                    10/04/2024
+                </p>
+                <p style="text-align: left !important">
+                    <span style="color: #1e43a4; font-weight: 500"
+                        >Duration:</span
+                    >
+                    10:00 - 15:00
+                </p>
+                <button class="detail-button" type="button">Detail</button>
+            </div>
+        </div>
+
+        <h1>Event occurs</h1>
+        <div class="Tevent-container">
+            <!-- Event cards -->
+            <div class="event-card">
+                <img
+                    src="/images/detailEvent(test).jpg"
+                    alt="Hình Ảnh Sự Kiện"
+                    class="event-image"
+                />
+                <h2 style="text-align: center">ABC</h2>
+                <p style="text-align: left !important">
+                    <span style="color: #1e43a4; font-weight: 500"
+                        >Start date:</span
+                    >
+                    10/04/2024
+                </p>
+                <p style="text-align: left !important">
+                    <span style="color: #1e43a4; font-weight: 500"
+                        >Duration:</span
+                    >
+                    10:00 - 15:00
+                </p>
+                <button class="detail-button" type="button">Detail</button>
+            </div>
+        </div>
+
+        <script>
+            const upEventCard = document.querySelector(".upEvent-container");
+            const eventCard = document.querySelector(".Tevent-container");
+            let listEvent = [];
+
+            const render = (events) => {
+                let htmlOnGoing = "";
+                let htmlEvent = "";
+
+                events.forEach((data, index) => {
+                    const eventHTML = `
+                        <div class="event-card">
+                            <img src="${
+                                data.picture ?? "/images/detailEvent(test).jpg"
+                            }" alt="Hình Ảnh Sự Kiện" class="event-image" />
+                            <h2 style="text-align: center">${
+                                data.eventName
+                            }</h2>
+                            <p style="text-align: left !important">
+                                <span style="color: #1e43a4; font-weight: 500">Start date:</span>
+                                ${data.startDate}
+                            </p>
+                            <p style="text-align: left !important">
+                                <span style="color: #1e43a4; font-weight: 500">Duration:</span>
+                                ${data.duration.startTime ?? ""} - ${
+                        data.duration.endTime ?? ""
+                    }
+                            </p>
+                            <button class="detail-button" type="button" onclick="redirectToPage('${
+                                data._id
+                            }')"">Detail</button>
+                        </div>
+                    `;
+
+                    if (data.state) {
+                        htmlOnGoing += eventHTML;
+                    } else {
+                        htmlEvent += eventHTML;
+                    }
+                });
+
+                upEventCard.innerHTML = htmlOnGoing;
+                eventCard.innerHTML = htmlEvent;
+            };
+
+            const getEvents = async () => {
+                const url = `${window.location.origin}/getEvent`;
+                try {
+                    const res = await fetch(url);
+                    const data = await res.json();
+                    listEvent = data.data;
+                    render(data.data);
+                    return data;
+                } catch (error) {
+                    console.log(error);
+                }
+            };
+
+            const init = async () => {
+                const res = await getEvents();
+            };
+
+            init();
+
+            function redirectToPage(eid) {
+                // Chuyển hướng sang đường link khác
+                window.location.href = `${window.location.origin}/detail/${eid}`;
+            }
+        </script>
+    </body>
+</html>

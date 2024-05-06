@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <!-- <title>Navbar Example</title> -->
+        <link href="/stylesheets/navAdmin.css" rel="stylesheet" />
+        <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css"
+        />
+    </head>
+
+    <body>
+        <nav class="navbar">
+            <div class="navbar-left">
+                <img src="/images/logoNav.png" height="auto" width="5%" />
+                <a href="/"><i class="fas fa-calendar-alt"></i> Manage Event</a>
+                <a href="/account"><i class="fas fa-users"></i> Manage Users</a>
+            </div>
+            <div class="navbar-right">
+                <a href="/auth/logout"
+                    ><i class="fas fa-sign-out-alt" onclick="logout()"></i>
+                    Logout</a
+                >
+            </div>
+        </nav>
+    </body>
+</html>
+<script>
+    async function logout() {
+        window.location.href = "/auth/logout";
+    }
+</script>

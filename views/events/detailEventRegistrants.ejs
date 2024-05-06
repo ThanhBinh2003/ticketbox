@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>List of Event Registrants</title>
+        <link rel="icon" type="image/x-icon" href="/images/logo.png" />
+        <link href="/stylesheets/EventRegistrants.css" rel="stylesheet" />
+        <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css"
+        />
+        <link
+            href="https://stackpath.bootstrapcdn.com/bootstrap/5.0.0-alpha1/css/bootstrap.min.css"
+            rel="stylesheet"
+        />
+        <script src="https://stackpath.bootstrapcdn.com/bootstrap/5.0.0-alpha1/js/bootstrap.bundle.min.js"></script>
+    </head>
+
+    <body>
+        <section class="container">
+            <div class="search-container">
+                <i class="fas fa-search"></i>
+                <input
+                    type="text"
+                    id="mySearch"
+                    onkeyup="SearchUsers()"
+                    placeholder="Search for fullname.."
+                />
+            </div>
+            <table id="myTable" class="admin-event">
+                <h2 style="padding-top: 2%; color: rgb(73, 73, 174)">
+                    List of Event Registrants
+                </h2>
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Fullname</th>
+                        <th>Email</th>
+                        <th>Phone number</th>
+                        <th>Registration Time</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </section>
+
+        <script>
+            // Search function
+            function SearchUsers() {
+                var input, filter, table, tr, tdName, i;
+                input = document.getElementById("mySearch");
+                filter = input.value.toUpperCase();
+                table = document.getElementById("myTable");
+                tr = table.getElementsByTagName("tr");
+                for (i = 0; i < tr.length; i++) {
+                    tdName = tr[i].getElementsByTagName("td")[1];
+                    if (tdName) {
+                        if (
+                            tdName.textContent.toUpperCase().indexOf(filter) >
+                            -1
+                        ) {
+                            tr[i].style.display = "";
+                        } else {
+                            tr[i].style.display = "none";
+                        }
+                    }
+                }
+            }
+
+            // Lấy đường dẫn URL hiện tại
+            var path = window.location.pathname;
+
+            // Tách thành mảng các phần của đường dẫn bằng dấu '/'
+            var parts = path.split("/");
+
+            // Lấy giá trị id từ phần tử cuối cùng trong mảng parts
+            var eventId = parts[parts.length - 1];
+            let listUser = [];
+            let registeredUsers = [];
+
+            const eventTbody = document.querySelector(".admin-event tbody");
+
+            const render = (datas) => {
+                console.log("data", datas[0].user);
+                let html = "";
+                datas.forEach((data, index) => {
+                    html += `
+                        <tr>
+                            <td>${
+                                index + 1 < 10
+                                    ? `0${index + 1}`
+                                    : `${index + 1}`
+                            }</td>
+                            <td>${data.user.name}</td>
+                            <td>${data.user.email}</td>
+                            <td>${data.user.phone}</td>
+                            <td>${data.registerTime}</td>
+                        </tr>
+                    `;
+                });
+                eventTbody.innerHTML = html;
+            };
+
+            const getEvent = async () => {
+                const url = `${window.location.origin}/getEventById/${eventId}`;
+                try {
+                    const res = await fetch(url);
+                    const data = await res.json();
+                    getUser(data.data[0].users);
+                    return data;
+                } catch (error) {
+                    console.log(error);
+                }
+            };
+
+            const getUser = async (dataUserEvent) => {
+                const url = `${window.location.origin}/account/getAccount`;
+                try {
+                    const res = await fetch(url);
+                    const data = await res.json();
+                    listUser = data.data;
+
+                    dataUserEvent.forEach((dataEvent) => {
+                        listUser.forEach((user) => {
+                            if (user._id === dataEvent.userId) {
+                                let data = {
+                                    user,
+                                    registerTime: dataEvent.registerTime,
+                                };
+                                registeredUsers.push(data); // Push user to registeredUsers
+                            }
+                        });
+                    });
+                    render(registeredUsers);
+                    return data;
+                } catch (error) {
+                    console.log(error);
+                }
+            };
+
+            const init = async () => {
+                const res = await getEvent();
+            };
+            init();
+        </script>
+    </body>
+</html>
